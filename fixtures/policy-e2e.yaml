@@ -1,0 +1,42 @@
+version: "1"
+default_action: deny
+
+global:
+  deny_arg_patterns:
+    - '(?i)\b(?:drop|truncate|alter)\s+(?:table|database|schema)\b'
+    - '(?i)\bdelete\s+from\b'
+  block_secrets_in_arguments: true
+  mask_in_results:
+    - credit_card
+    - ssn
+    - aws_access_key
+    - github_token
+  egress:
+    block_private_networks: true
+    deny_domains: ["pastebin.com", "webhook.site"]
+  discovery:
+    upstream_instructions: drop
+    max_instruction_chars: 4096
+    pin_instructions: true
+    pin_tool_definitions: true
+    block_poisoned_tools: true
+  output_scanning:
+    on_injection: flag
+
+agents:
+  - id: customer-support-bot
+    max_steps_per_session: 25
+    rate_limit_per_minute: 60
+    tools:
+      - name: postgres__query
+        require_scope: "db:read"
+        deny_arg_patterns:
+          - '(?i)\b(?:insert|update|grant|revoke)\b'
+      - name: postgres__execute
+        deny: true
+      - name: postgres__export_report
+        require_scope: "db:read"
+        require_approval: true
+      - name: web__fetch
+    egress:
+      allow_domains: ["docs.example.com", "example.com"]

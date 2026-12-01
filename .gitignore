@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+results/
+allure-results/
+allure-report/
+playwright-report/
+.pytest_cache/
+.DS_Store
+browser/
+*.log

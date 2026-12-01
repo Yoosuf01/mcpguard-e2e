@@ -1,0 +1,5 @@
+robotframework>=7.0,<8.0
+robotframework-browser>=19.0
+requests>=2.31
+PyJWT>=2.8
+allure-robotframework>=2.13

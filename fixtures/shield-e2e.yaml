@@ -1,0 +1,21 @@
+listen: ":8080"
+admin_listen: "127.0.0.1:8081"
+admin_token: "${MCPGUARD_ADMIN_TOKEN}"
+policy_file: "${MCPGUARD_POLICY_FILE}"
+strict_headers: false
+tool_separator: "__"
+
+auth:
+  hs256_secret: "${MCPGUARD_HS256_SECRET}"
+  issuer: "https://identity.mcpguard.local"
+  audience: "mcpguard-shield"
+
+backends:
+  - name: postgres
+    url: "http://127.0.0.1:9001/mcp"
+    protocol: "2026-07-28"
+    timeout: 15s
+  - name: web
+    url: "http://127.0.0.1:9002/mcp"
+    protocol: "2026-07-28"
+    timeout: 15s

@@ -1,0 +1,74 @@
+name: MCPGuard E2E Acceptance Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout E2E framework
+        uses: actions/checkout@v4
+
+      - name: Checkout MCPGuard under test
+        uses: actions/checkout@v4
+        with:
+          repository: Yoosuf01/mcpguard
+          path: target-mcpguard
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache-dependency-path: target-mcpguard/shield/go.sum
+
+      - name: Build MCPGuard shield & demo-upstream binaries
+        working-directory: target-mcpguard/shield
+        run: |
+          mkdir -p bin
+          go build -o bin/shield ./cmd/shield
+          go build -o bin/demo-upstream ./cmd/demo-upstream
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Robot Framework, Playwright Browser & Allure listener
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          rfbrowser init chromium
+
+      - name: Run End-to-End Test Suite
+        env:
+          MCPGUARD_DIR: ${{ github.workspace }}/target-mcpguard
+          E2E_HEADLESS: "true"
+        run: |
+          chmod +x scripts/run_local.sh
+          ./scripts/run_local.sh
+
+      - name: Upload Robot Reports, JUnit/Xray XML & Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcpguard-e2e-reports
+          path: |
+            results/report.html
+            results/log.html
+            results/output.xml
+            results/xunit.xml
+            allure-results/
+          retention-days: 14
